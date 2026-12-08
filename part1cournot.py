@@ -37,3 +37,26 @@ print ("f at the document's answer:", f_answer)
 print ("J at the starting guess:")
 print (J_start)
 
+#Newton's method
+q=np.array([0.2,0.2])
+
+tolerance = 1e-10
+
+max_rounds= 40
+print()
+print("Newton's method:")
+for k in range(max_rounds):
+    f,J= cournot(q)
+    step= -np.linalg.solve(J,f)
+    q= q +step
+    change=np.max(np.abs(step))
+    print(f"round {k + 1}: q1 = {q[0]:.10f}, q2 = {q[1]:.10f}, change = {change:.1e}")
+    if change < tolerance :
+      break
+Q=q.sum()
+P= Q**(-alpha)
+print()
+print (f"Firm 1 produces {q[0]:.4f}")
+print(f"Firm 2 produces {q[1]:.4f}")
+print(f"Total output {Q:.4f}")
+print(f"Market price {P:.4f}")
