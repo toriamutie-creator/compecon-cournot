@@ -1,4 +1,10 @@
+import os
+import matplotlib.pyplot as plt
 import numpy as np 
+from scipy.optimize import root
+
+
+
 alpha = 0.625
 
 beta=np.array([0.6,0.8])
@@ -45,10 +51,12 @@ tolerance = 1e-10
 max_rounds= 40
 print()
 print("Newton's method:")
+path=[q.copy()]
 for k in range(max_rounds):
     f,J= cournot(q)
     step= -np.linalg.solve(J,f)
     q= q +step
+    path.append(q.copy())
     change=np.max(np.abs(step))
     print(f"round {k + 1}: q1 = {q[0]:.10f}, q2 = {q[1]:.10f}, change = {change:.1e}")
     if change < tolerance :
@@ -60,3 +68,37 @@ print (f"Firm 1 produces {q[0]:.4f}")
 print(f"Firm 2 produces {q[1]:.4f}")
 print(f"Total output {Q:.4f}")
 print(f"Market price {P:.4f}")
+
+# -Scipy
+
+result = root(cournot, x0=[0.2, 0.2], jac=True)
+print()
+print("SciPy's answer:", result.x)
+print("Did SciPy succeed?", result.success)
+print("Biggest difference from our Newton answer:", np.max(np.abs(result.x - q)))
+
+# ---------------------------------------------
+# Figure: where each firm is happy, and Newton's path
+# ------------------------------
+grid = np.linspace(0.1, 1.3, 200)        # 200 values of q between 0.1 and 1.3
+Q1, Q2 = np.meshgrid(grid, grid)         # every (q1, q2) combination on that grid
+F, _ = cournot([Q1, Q2])                 # f at every point (we don't need J here)
+
+path = np.array(path)
+
+fig, ax = plt.subplots(figsize=(6, 6))
+ax.contour(Q1, Q2, F[0], levels=[0], colors="tab:blue")
+ax.contour(Q1, Q2, F[1], levels=[0], colors="tab:orange")
+ax.plot(path[:, 0], path[:, 1], "o--", color="black", label="Newton's path")
+ax.plot(q[0], q[1], "*", color="red", markersize=15, label="Equilibrium")
+ax.plot([], [], color="tab:blue", label="Firm 1 happy (f1 = 0)")
+ax.plot([], [], color="tab:orange", label="Firm 2 happy (f2 = 0)")
+ax.set_xlabel("q1 (firm 1 output)")
+ax.set_ylabel("q2 (firm 2 output)")
+ax.set_title("Two-firm Cournot equilibrium")
+ax.legend()
+
+os.makedirs("figures", exist_ok=True)
+fig.savefig("figures/example1_cournot.png", dpi=150, bbox_inches="tight")
+print("Figure saved to figures/example1_cournot.png")
+plt.show()
