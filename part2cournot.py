@@ -32,3 +32,30 @@ print("Demand slope at p = 1.2:", demand_slope(1.2))
 print("Marginal cost at q = 0.465:", marginal_cost(0.465))
 print("MR - MC at the document's point (p = 1.2, q = 0.4650):", firm_condition(1.2, 0.4650))
 print("MR - MC if the firm produced q = 1 instead:", firm_condition(1.2, 1.0))
+
+# Collocation: build S(p) from Chebyshev polynomials
+nodes = (a + b) / 2 + (b - a) / 2 * np.polynomial.chebyshev.chebpts1(n)
+
+# 2. The supply curve, built from 25 coefficients
+def supply(p, coef):
+    """S(p): each firm's output at price p, as a weighted sum of Chebyshev polynomials."""
+    return Chebyshev(coef, domain=[a, b])(p)
+
+
+# 3. How far MR - MC is from zero at each node
+def residuals(coef):
+    q = supply(nodes, coef)
+    return firm_condition(nodes, q)
+
+
+# 4. Solve: find the 25 coefficients that make all 25 residuals zero
+start = np.zeros(n)
+start[0] = 1.0                     
+result = root(residuals, start, tol=1e-12)
+coef = result.x
+
+print()
+print("Solver succeeded?", result.success)
+print("Number of times SciPy evaluated the residuals:", result.nfev)
+print("Biggest residual at the nodes:", np.max(np.abs(residuals(coef))))
+print("Supply at p = 1.2:", supply(1.2, coef))
