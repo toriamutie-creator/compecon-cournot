@@ -81,3 +81,42 @@ ax.legend()
 fig.savefig("figures/example2_residuals.png", dpi=150, bbox_inches="tight")
 plt.close(fig)
 print("Figure saved to figures/example2_residuals.png")
+
+#  market supply for different numbers of firms 
+firm_counts = [1, 3, 5, 10, 15, 20]
+
+fig, ax = plt.subplots(figsize=(7, 5))
+for m in firm_counts:
+    ax.plot(m * supply(prices, coef), prices, label=f"{m}")
+ax.plot(demand(prices), prices, color="black", linewidth=3, label="Demand")
+ax.set_xlabel("Quantity")
+ax.set_ylabel("Price p")
+ax.set_title("Market supply with more and more firms")
+ax.legend(title="Number of firms")
+fig.savefig("figures/example2_supply_curves.png", dpi=150, bbox_inches="tight")
+plt.close(fig)
+print("Figure saved to figures/example2_supply_curves.png")
+
+# equilibrium price for 1 to 25 firms 
+
+def excess_supply(p, m):
+    """Market supply minus demand at price p, with m firms. Zero at the equilibrium."""
+    return m * supply(p, coef) - demand(p)
+
+
+all_counts = np.arange(1, 26)                     # 1, 2, ..., 25 firms
+eq_prices = [brentq(excess_supply, a, b, args=(m,)) for m in all_counts]
+
+print()
+for m, p in zip(all_counts, eq_prices):
+    if m in [1, 2, 5, 10, 25]:
+        print(f"{m:2d} firms: equilibrium price = {p:.4f}")
+
+fig, ax = plt.subplots(figsize=(7, 4))
+ax.bar(all_counts, eq_prices, color="tab:blue")
+ax.set_xlabel("Number of firms")
+ax.set_ylabel("Equilibrium price")
+ax.set_title("More competition, lower prices")
+fig.savefig("figures/example2_equilibrium_prices.png", dpi=150, bbox_inches="tight")
+plt.close(fig)
+print("Figure saved to figures/example2_equilibrium_prices.png")
