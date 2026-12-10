@@ -59,3 +59,25 @@ print("Solver succeeded?", result.success)
 print("Number of times SciPy evaluated the residuals:", result.nfev)
 print("Biggest residual at the nodes:", np.max(np.abs(residuals(coef))))
 print("Supply at p = 1.2:", supply(1.2, coef))
+
+
+# Quality check: residuals between the nodes 
+
+prices = np.linspace(a, b, 501)                      
+errors = firm_condition(prices, supply(prices, coef))
+
+print()
+print("Biggest residual anywhere between 0.5 and 2:", np.max(np.abs(errors)))
+
+os.makedirs("figures", exist_ok=True)
+fig, ax = plt.subplots(figsize=(7, 4))
+ax.plot(prices, errors, color="tab:blue", label="Residual (MR - MC)")
+ax.plot(nodes, np.zeros(n), "o", color="red", markersize=4, label="Nodes (forced to zero)")
+ax.axhline(0, color="black", linewidth=0.5)
+ax.set_xlabel("Price p")
+ax.set_ylabel("MR - MC")
+ax.set_title("How accurate is the approximation?")
+ax.legend()
+fig.savefig("figures/example2_residuals.png", dpi=150, bbox_inches="tight")
+plt.close(fig)
+print("Figure saved to figures/example2_residuals.png")
